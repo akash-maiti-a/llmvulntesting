@@ -1,4 +1,3 @@
-// All page content lives here, separated from the components that render it.
 // Numbers come from results/report.md (model qwen3:8b, Q4_K_M, temperature 0).
 
 export const repoUrl = "https://github.com/akash-maiti-a/llmvulntesting";
@@ -34,25 +33,24 @@ export const overviewCards = [
   {
     tag: "Measure",
     title: "Scored on ground truth",
-    body: "Deliberately vulnerable apps, a 38-case synthetic benchmark, and real CVEs (vulnerable vs. patched) give a label for every region, so precision and recall are real numbers.",
+    body: "Deliberately vulnerable apps, a 38-case synthetic benchmark, and real CVEs (vulnerable vs. patched) give a label for every region, so precision and recall are measured, not estimated.",
   },
 ];
 
-// Pipeline is rendered as rows of nodes with arrow connectors.
 export const pipeline = {
   rows: [
     {
       kind: "flow",
       nodes: [
         { t: "Targets", s: "targets.yaml" },
-        { t: "Fetch", s: "git clone · pinned" },
+        { t: "Fetch", s: "git clone, pinned" },
       ],
     },
     { kind: "down" },
     {
       kind: "fan",
       nodes: [
-        { t: "Semgrep registry", s: "p/php · p/python" },
+        { t: "Semgrep registry", s: "p/php, p/python" },
         { t: "Semgrep custom", s: "taint rules" },
         { t: "Pysa", s: "inter-procedural" },
       ],
@@ -61,10 +59,10 @@ export const pipeline = {
     {
       kind: "flow",
       nodes: [
-        { t: "Finding", s: "tool · CWE · trace · id", hl: true },
-        { t: "LLM triage", s: "Ollama · JSON schema", hl: true },
+        { t: "Finding", s: "tool, CWE, trace, id", hl: true },
+        { t: "LLM triage", s: "Ollama, JSON schema", hl: true },
         { t: "Evaluate", s: "vs. ground truth" },
-        { t: "Report", s: "summary.json · md" },
+        { t: "Report", s: "summary.json + .md" },
       ],
     },
   ],
@@ -73,32 +71,32 @@ export const pipeline = {
 
 export const methodCards = [
   {
-    tag: "01 · Targets",
+    tag: "Targets",
     title: "Reproducible by construction",
     body: "Every codebase is pinned to a commit SHA in targets.yaml. CVE targets expand automatically into a @vuln and a @fixed variant around the fix commit, so the same tool is tested on the bug and on its patch.",
   },
   {
-    tag: "02 · Scanning",
+    tag: "Scanning",
     title: "Taint with traces",
     body: "Semgrep runs twice (registry + custom) with --dataflow-traces, so each finding carries its source → sink path; its taint is intra-procedural. Pysa follows taint across functions and files for Python, resolving library calls through pinned models.",
   },
   {
-    tag: "03 · Findings & CWE",
+    tag: "Findings & CWE",
     title: "One model, stable IDs",
     body: "Every engine emits the same Finding (tool, ruleset, CWE, file, lines, snippet, trace) with a stable sha1 id. Tools name the same bug with different CWEs, so CWEs are grouped into families (sqli, cmdi, xss…) and matched by family.",
   },
   {
-    tag: "04 · LLM triage",
+    tag: "LLM triage",
     title: "Structured, schema-bound verdicts",
     body: "Each alert goes to Ollama at temperature 0 with a JSON-schema reply. Prompts evolved v1 → v2 → v3: v2 forces the model through sink_is_real, attacker_reaches_sink, and defence_sufficient; v3 makes it write the analysis before committing to the checks. File paths are redacted so benchmark names can't leak the answer.",
   },
   {
-    tag: "05 · Ground truth",
+    tag: "Ground truth",
     title: "Every region has a label",
     body: "Per-target YAML marks each location vulnerable: true|false with a CWE and scope (taint, other, client). CVE truth is derived mechanically from the fix diff, where the lines the patch changed are the vulnerable ones.",
   },
   {
-    tag: "06 · Evaluation",
+    tag: "Evaluation",
     title: "Honest, fail-open scoring",
     body: "A finding hits an entry when it lands in its location and shares its CWE family. The evaluator reports recall per scope, precision, false positives on known-safe code, and triage accuracy. Timeouts and bad replies are kept, never silently dropped (fail open).",
   },
@@ -131,7 +129,7 @@ export const syntheticTable = {
 };
 
 export const triageTable = {
-  caption: "Triage accuracy on real apps · 79 true / 131 false positives judged",
+  caption: "Triage accuracy on real apps: 79 true / 131 false positives judged",
   columns: ["Triage pass", "TPs kept", "FPs removed", "Failed", "s / alert"],
   rows: [
     { cells: ["v1-fast", "75/79 (95%)", "38/131 (29%)", "0", "2.9"] },
@@ -170,9 +168,8 @@ export const finetuneCards = [
   },
 ];
 
-// Round 4: the documented ideas, now implemented with a measured effect each.
 export const stage4Improvements = {
-  caption: "Round 4 · ideas implemented and measured",
+  caption: "Round 4: ideas implemented and measured",
   columns: ["Area", "Change", "Measured effect"],
   rows: [
     { cells: ["Reward escape-hatch", "format penalty −1.0 → −2.5", "garbage (−2.5) now scores below the worst miss (−2.3)"] },
@@ -182,9 +179,8 @@ export const stage4Improvements = {
   ],
 };
 
-// The base model's dev behaviour — the line the fine-tuned adapter must beat.
 export const rlBaselineTable = {
-  caption: "RL baseline · base qwen3:4b on the 111-alert dev split",
+  caption: "RL baseline: base qwen3:4b on the 111-alert dev split",
   columns: ["Metric", "Base qwen3:4b", "Reading"],
   rows: [
     { cells: ["Accuracy", "38.7%", "below the 73% majority baseline"] },
